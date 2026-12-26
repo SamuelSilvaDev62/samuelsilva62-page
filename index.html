@@ -264,6 +264,138 @@
   .foot{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;color:var(--faint);
     font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
 
+
+  /* ---------- viagem cinematográfica (warp) ---------- */
+  #warp{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+  #warp.active{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer}
+  #warp.landing{opacity:0}
+  .warp-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--wc,#3fe3ff) 26%,transparent),rgba(2,4,12,.72) 62%,rgba(2,4,12,.94))}
+  .warp-streaks{position:absolute;inset:-40%;opacity:0;transform:scale(.55) rotate(0deg);
+    background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 5deg,rgba(235,248,255,.75) 5deg 5.7deg,transparent 5.7deg 13deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 12%,#000 46%,transparent 78%);mask-image:radial-gradient(circle,transparent 12%,#000 46%,transparent 78%);
+    transition:opacity .3s ease,transform .68s cubic-bezier(.55,0,.85,.45)}
+  #warp.zoom .warp-streaks{opacity:.85;transform:scale(1.25) rotate(9deg)}
+  .warp-planet{position:absolute;width:34px;height:34px;border-radius:50%;left:var(--wx,50%);top:var(--wy,50%);
+    transform:translate(-50%,-50%) scale(1);will-change:transform;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,transparent 38%),radial-gradient(circle at 40% 38%,var(--wc,#3fe3ff),#050a1c 88%);
+    box-shadow:0 0 34px var(--wc,#3fe3ff),0 0 110px color-mix(in srgb,var(--wc,#3fe3ff) 65%,transparent);
+    transition:left .66s cubic-bezier(.6,0,.8,.5),top .66s cubic-bezier(.6,0,.8,.5),transform .66s cubic-bezier(.6,0,.8,.5)}
+  #warp.zoom .warp-planet{left:50%;top:50%;transform:translate(-50%,-50%) scale(64)}
+  .warp-label{position:absolute;left:0;right:0;bottom:max(38px,env(safe-area-inset-bottom,0px));text-align:center;padding:0 20px;
+    font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#eaf3ff;text-shadow:0 2px 14px #000}
+  .warp-label .skip{display:block;margin-top:7px;color:var(--muted);font-size:.62rem}
+
+  /* ---------- atmosfera própria por planeta ---------- */
+  .project::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
+    -webkit-mask-image:radial-gradient(760px 520px at var(--gx,18%) 46%,#000 0%,transparent 78%);
+    mask-image:radial-gradient(760px 520px at var(--gx,18%) 46%,#000 0%,transparent 78%)}
+  .proj-grid{z-index:1}
+  /* Jarvis: grade HUD */
+  #jarvis::after{background-image:linear-gradient(rgba(63,227,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(63,227,255,.13) 1px,transparent 1px);background-size:52px 52px}
+  /* UaiGiro: marinho/creme + filetes dourados diagonais */
+  #uaigiro::after{background-image:repeating-linear-gradient(115deg,transparent 0 34px,rgba(255,196,77,.14) 34px 36px,transparent 36px 72px),radial-gradient(420px 300px at 82% 40%,rgba(245,234,210,.13),transparent 70%)}
+  /* LavaFlow: bolhas de espuma */
+  #lavaflow::after{background-image:radial-gradient(circle at 18% 30%,transparent 0 26px,rgba(160,215,255,.35) 27px 29px,transparent 30px),radial-gradient(circle at 30% 62%,transparent 0 16px,rgba(160,215,255,.3) 17px 19px,transparent 20px),radial-gradient(circle at 12% 74%,transparent 0 34px,rgba(120,190,255,.22) 35px 38px,transparent 39px),radial-gradient(circle at 38% 22%,transparent 0 11px,rgba(200,235,255,.35) 12px 14px,transparent 15px),radial-gradient(500px 340px at 18% 78%,rgba(77,163,255,.16),transparent 70%)}
+  /* Entrelinhas: papel pautado e tinta */
+  #entrelinhas::after{background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(210,190,255,.14) 35px 36px),linear-gradient(90deg,transparent 0 72%,rgba(185,140,255,.22) 72% calc(72% + 1px),transparent calc(72% + 1px))}
+  /* RastroBin: código de barras + varredura */
+  #rastrobin::after{background-image:repeating-linear-gradient(90deg,rgba(63,232,168,.16) 0 3px,transparent 3px 7px,rgba(63,232,168,.10) 7px 12px,transparent 12px 21px,rgba(63,232,168,.14) 21px 23px,transparent 23px 34px)}
+  /* MatchPlay: pontos de película / brilho de cinema */
+  #matchplay::after{background-image:radial-gradient(circle,rgba(255,180,200,.28) 0 5px,transparent 6px),radial-gradient(560px 360px at 82% 30%,rgba(255,107,138,.18),transparent 70%);background-size:44px 44px,100% 100%}
+  /* Elo: luz quente suave */
+  #elo::after{background-image:radial-gradient(340px 340px at 20% 34%,rgba(255,170,110,.22),transparent 70%),radial-gradient(240px 240px at 34% 66%,rgba(255,205,150,.16),transparent 70%),radial-gradient(160px 160px at 10% 72%,rgba(255,138,92,.14),transparent 70%)}
+  /* Flow On Duty: grade de escala */
+  #flow-on-duty::after{background-image:linear-gradient(rgba(255,120,120,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,120,120,.13) 1px,transparent 1px);background-size:96px 44px}
+  /* Lumi: anéis de conversa */
+  #lumi::after{background-image:radial-gradient(circle at 20% 30%,transparent 0 30px,rgba(255,217,61,.28) 31px 33px,transparent 34px),radial-gradient(circle at 34% 58%,transparent 0 20px,rgba(255,230,140,.24) 21px 23px,transparent 24px),radial-gradient(circle at 12% 70%,transparent 0 14px,rgba(255,217,61,.2) 15px 17px,transparent 18px)}
+  /* GlowSync: brilho de estética */
+  #glowsync::after{background-image:radial-gradient(circle,rgba(255,190,245,.34) 0 2px,transparent 3px),linear-gradient(118deg,transparent 42%,rgba(240,79,216,.12) 52%,transparent 64%);background-size:58px 58px,100% 100%}
+  /* superfície de cada planeta */
+  .big-planet::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:.55;mix-blend-mode:overlay;pointer-events:none}
+  #uaigiro .big-planet::before{background:repeating-linear-gradient(24deg,transparent 0 30px,rgba(255,244,214,.5) 30px 34px,transparent 34px 64px)}
+  #lavaflow .big-planet::before{background-image:radial-gradient(circle at 30% 34%,rgba(255,255,255,.9) 0 9px,transparent 11px),radial-gradient(circle at 58% 52%,rgba(255,255,255,.7) 0 13px,transparent 16px),radial-gradient(circle at 42% 70%,rgba(255,255,255,.6) 0 7px,transparent 9px),radial-gradient(circle at 72% 30%,rgba(255,255,255,.65) 0 6px,transparent 8px)}
+  #entrelinhas .big-planet::before{background:repeating-linear-gradient(0deg,transparent 0 21px,rgba(255,255,255,.45) 21px 23px)}
+  #rastrobin .big-planet::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 4px,transparent 4px 11px,rgba(255,255,255,.35) 11px 18px,transparent 18px 30px)}
+  #matchplay .big-planet::before{background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.85),transparent 42%)}
+  #elo .big-planet::before{background:radial-gradient(circle at 50% 62%,rgba(255,230,190,.9),transparent 55%)}
+  #flow-on-duty .big-planet::before{background-image:linear-gradient(rgba(255,255,255,.4) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.4) 2px,transparent 2px);background-size:44px 44px}
+  #lumi .big-planet::before{background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 4px,transparent 6px);background-size:42px 42px}
+  #glowsync .big-planet::before{background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 2px,transparent 4px);background-size:34px 34px}
+
+  /* ---------- mini demonstrações ---------- */
+  .demo{margin:30px 0 0;max-width:560px;border:1px solid color-mix(in srgb,var(--pc) 42%,transparent);border-radius:20px;
+    background:linear-gradient(165deg,rgba(10,18,38,.78),rgba(5,8,20,.62));backdrop-filter:blur(6px);padding:20px;overflow:hidden;position:relative}
+  .demo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .demo-tag{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pc)}
+  .demo-reset{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-height:36px}
+  .demo-reset:hover{color:#fff;border-color:var(--pc)}
+  .demo-title{font-weight:700;font-size:1.05rem;margin:12px 0 4px;line-height:1.35}
+  .demo-sub{color:var(--muted);font-size:.92rem;margin:0;line-height:1.55}
+  .demo-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 20px;border-radius:999px;
+    font-weight:600;font-size:.95rem;border:1px solid color-mix(in srgb,var(--pc) 60%,transparent);
+    background:color-mix(in srgb,var(--pc) 18%,transparent);color:#fff;transition:transform .18s,background .18s,box-shadow .18s}
+  .demo-btn:hover{background:color-mix(in srgb,var(--pc) 30%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--pc) 35%,transparent)}
+  .demo-btn:active{transform:scale(.97)}
+  .demo-btn.ghost{background:transparent;color:var(--muted)}
+  .demo-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  [hidden]{display:none!important}
+  .demo-out{margin-top:16px;border:1px solid rgba(120,170,255,.14);border-radius:14px;padding:14px 16px;background:rgba(3,6,16,.55);
+    font-size:.95rem;line-height:1.6;color:var(--ink);min-height:56px}
+  .demo-out .dim{color:var(--muted)}
+  .demo-out .ok{color:#7dffc4;font-weight:600}
+  .demo-out .warn{color:#ffd98a;font-weight:600}
+  .caret::after{content:"▌";color:var(--pc);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  /* fila viva */
+  .queue{display:grid;gap:9px;margin-top:16px}
+  .qcar{display:flex;align-items:center;gap:12px;border:1px solid rgba(120,170,255,.14);border-radius:13px;padding:10px 14px;background:rgba(3,6,16,.5);transition:border-color .3s,opacity .3s}
+  .qcar .plate{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:.8rem;letter-spacing:.1em;background:#eaf3ff;color:#0a1430;border-radius:6px;padding:4px 9px;flex:none}
+  .qcar .stage{color:var(--muted);font-size:.9rem;flex:1;min-width:0}
+  .qcar.active{border-color:color-mix(in srgb,var(--pc) 65%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--pc) 22%,transparent)}
+  .qcar.active .stage{color:#fff;font-weight:600}
+  .qcar.done{opacity:.55}
+  .qbar{height:8px;border-radius:99px;background:rgba(120,170,255,.16);margin-top:16px;overflow:hidden}
+  .qbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 60%,#fff),var(--pc));transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  /* scanner */
+  .scanbox{position:relative;margin-top:16px;border:1px dashed color-mix(in srgb,var(--pc) 50%,transparent);border-radius:14px;padding:18px 16px;text-align:center;overflow:hidden;background:rgba(3,6,16,.5)}
+  .scanbox .barcode{height:52px;border-radius:6px;background:repeating-linear-gradient(90deg,#eaf3ff 0 3px,transparent 3px 6px,#eaf3ff 6px 12px,transparent 12px 17px,#eaf3ff 17px 19px,transparent 19px 27px);opacity:.9}
+  .scanbox .code{font-family:"JetBrains Mono",monospace;letter-spacing:.22em;margin-top:10px;font-size:.9rem}
+  .scanline{position:absolute;left:8%;right:8%;top:12%;height:3px;border-radius:99px;background:var(--pc);box-shadow:0 0 18px var(--pc);opacity:0}
+  .scanbox.scanning .scanline{opacity:1;animation:scanmove .9s ease-in-out 2 alternate}
+  @keyframes scanmove{from{transform:translateY(0)}to{transform:translateY(74px)}}
+  /* cartas MatchPlay */
+  .deck{position:relative;height:218px;margin-top:18px}
+  .film-card{position:absolute;inset:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+    border:1px solid rgba(255,255,255,.22);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+  .film-card:active{cursor:grabbing}
+  .film-card .genre{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .film-card h4{font-family:"Unbounded",sans-serif;font-size:1.35rem;line-height:1.2;margin:8px 0 6px;color:#fff}
+  .film-card p{margin:0;color:rgba(255,255,255,.88);font-size:.92rem;line-height:1.5;max-width:34ch}
+  .film-card .verdict{position:absolute;top:16px;font-family:"JetBrains Mono",monospace;font-weight:600;letter-spacing:.16em;font-size:.72rem;
+    border:2px solid currentColor;border-radius:8px;padding:5px 10px;opacity:0;transition:opacity .15s;text-transform:uppercase}
+  .film-card .verdict.yes{right:16px;color:#7dffc4;transform:rotate(6deg)}
+  .film-card .verdict.no{left:16px;color:#ff9db1;transform:rotate(-6deg)}
+  .swipe-row{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:16px}
+  .swipe-btn{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:1.45rem;line-height:1;
+    border:1px solid rgba(255,255,255,.28);background:rgba(8,14,30,.6);transition:transform .18s,box-shadow .18s}
+  .swipe-btn:active{transform:scale(.92)}
+  .swipe-btn.no{color:#ff9db1}.swipe-btn.yes{color:#7dffc4;border-color:rgba(125,255,196,.55);box-shadow:0 0 22px rgba(125,255,196,.22)}
+  .match-banner{text-align:center;padding:26px 10px 8px}
+  .match-banner .big{font-family:"Unbounded",sans-serif;font-weight:900;font-size:clamp(1.6rem,7vw,2.3rem);color:#fff;
+    text-shadow:0 0 30px color-mix(in srgb,var(--pc) 80%,transparent)}
+  /* Lumi */
+  .bubble{max-width:88%;border-radius:16px;padding:12px 16px;margin-top:12px;line-height:1.55;font-size:.96rem}
+  .bubble.lumi{background:color-mix(in srgb,var(--pc) 16%,rgba(8,14,30,.7));border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);border-bottom-left-radius:5px}
+  .bubble.me{margin-left:auto;background:rgba(63,227,255,.13);border:1px solid rgba(63,227,255,.35);border-bottom-right-radius:5px}
+  .opts{display:grid;gap:9px;margin-top:16px}
+  .opt{text-align:left;min-height:50px;padding:12px 16px;border-radius:13px;border:1px solid rgba(120,170,255,.25);
+    background:rgba(8,14,30,.55);font-size:.96rem;transition:border-color .2s,background .2s}
+  .opt:hover{border-color:var(--pc)}
+  .opt.right{border-color:#3fe8a8;background:rgba(63,232,168,.14)}
+  .opt.wrong{border-color:#ff6b8a;background:rgba(255,107,138,.12)}
+  .opt[disabled]{opacity:.85;cursor:default}
+
   /* revelação ao rolar */
   .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
@@ -290,6 +422,7 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
 <div class="vignette" aria-hidden="true"></div>
+<div id="warp" role="presentation" aria-hidden="true"><div class="warp-bg"></div><div class="warp-streaks"></div><div class="warp-planet"></div><p class="warp-label"><span id="warp-name">Viajando…</span><span class="skip">toque para pular a viagem</span></p></div>
 
 <nav class="dots" aria-label="Navegação da página">
   <a href="#inicio" data-dot="inicio"><span class="lbl">Início</span><span class="pt"></span></a>
@@ -323,7 +456,7 @@
           <li>Build in public</li>
         </ul>
         <div class="cta-row">
-          <a class="btn btn-solid" href="#jarvis">Explorar os planetas ↓</a>
+          <a class="btn btn-solid" href="#jarvis" data-travel="jarvis">Explorar os planetas ↓</a>
           <a class="btn btn-ghost" href="https://www.instagram.com/_u/ps.samuel.silva" target="_blank" rel="noopener">@ps.samuel.silva</a>
         </div>
         <p class="scroll-cue"><span class="beam" aria-hidden="true"></span> Role para entrar em órbita</p>
@@ -444,6 +577,17 @@
         <ul class="tags">
           <li>Android nativo</li><li>Voz local</li><li>Palavra de ativação</li><li>Guardian</li><li>76 testes aprovados</li>
         </ul>
+        <div class="demo" data-demo="jarvis">
+          <div class="demo-head"><span class="demo-tag">Demonstração interativa · simulação</span><button class="demo-reset" type="button" data-reset>Reiniciar</button></div>
+          <p class="demo-title">Experimente: chame o Jarvis</p>
+          <p class="demo-sub">Um gostinho de como ele responde — e de como o Guardian pede confirmação antes de agir.</p>
+          <div class="demo-row"><button class="demo-btn" type="button" data-act="wake">“Hey Jarvis”</button></div>
+          <div class="demo-out" data-out aria-live="polite"><span class="dim">Toque para acordar o Jarvis…</span></div>
+          <div class="demo-row" data-guardian hidden>
+            <button class="demo-btn" type="button" data-act="confirm">Confirmar</button>
+            <button class="demo-btn ghost" type="button" data-act="cancel">Cancelar</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -466,6 +610,19 @@
         <ul class="tags">
           <li>UaiGiro Lava</li><li>UaiGiro Locadora</li><li>Negócio local</li>
         </ul>
+        <div class="demo" data-demo="uaigiro">
+          <div class="demo-head"><span class="demo-tag">Demonstração interativa · simulação</span><button class="demo-reset" type="button" data-reset>Reiniciar</button></div>
+          <p class="demo-title">Experimente: a fila viva do lava-jato</p>
+          <p class="demo-sub">Avance a fila e veja o carro mudar de etapa com a previsão de entrega — como o cliente acompanha pelo link.</p>
+          <div class="queue" data-queue>
+            <div class="qcar" data-car><span class="plate">ABC1D23</span><span class="stage">Na fila</span></div>
+            <div class="qcar" data-car><span class="plate">XYZ9K87</span><span class="stage">Aguardando</span></div>
+            <div class="qcar" data-car><span class="plate">MNO4P56</span><span class="stage">Aguardando</span></div>
+          </div>
+          <div class="qbar" aria-hidden="true"><i data-bar></i></div>
+          <div class="demo-out" data-out aria-live="polite">Previsão para o primeiro carro: <strong>18 min</strong>.</div>
+          <div class="demo-row"><button class="demo-btn" type="button" data-act="advance">Avançar a fila →</button></div>
+        </div>
         <a class="proj-link" href="https://www.instagram.com/uaigiro" target="_blank" rel="noopener">Seguir @uaigiro <span class="arr">↗</span></a>
       </div>
     </div>
@@ -534,6 +691,14 @@
         <ul class="tags">
           <li>Logística</li><li>Bins</li><li>Faturamento</li><li>Uso real</li>
         </ul>
+        <div class="demo" data-demo="rastrobin">
+          <div class="demo-head"><span class="demo-tag">Demonstração interativa · simulação</span><button class="demo-reset" type="button" data-reset>Reiniciar</button></div>
+          <p class="demo-title">Experimente: leia um bin</p>
+          <p class="demo-sub">Aponte a câmera, leia o código e saiba onde o bin está e o que falta — sem sair do corredor.</p>
+          <div class="scanbox" data-scanbox><div class="barcode" aria-hidden="true"></div><div class="code" data-code>BIN-0000</div><span class="scanline" aria-hidden="true"></span></div>
+          <div class="demo-out" data-out aria-live="polite"><span class="dim">Nenhum bin lido ainda.</span></div>
+          <div class="demo-row"><button class="demo-btn" type="button" data-act="scan">Escanear bin</button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -555,6 +720,19 @@
         <ul class="tags">
           <li>Filmes</li><li>Casais</li><li>Swipe e match</li>
         </ul>
+        <div class="demo" data-demo="matchplay">
+          <div class="demo-head"><span class="demo-tag">Demonstração interativa · simulação</span><button class="demo-reset" type="button" data-reset>Reiniciar</button></div>
+          <p class="demo-title">Experimente: dê swipe até o match</p>
+          <p class="demo-sub">Arraste a carta ou use os botões. Do outro lado, seu par também está votando — se os dois curtirem o mesmo filme, é match.</p>
+          <div data-deck-wrap>
+            <div class="deck" data-deck></div>
+            <div class="swipe-row">
+              <button class="swipe-btn no" type="button" data-act="no" aria-label="Recusar este filme">✕</button>
+              <button class="swipe-btn yes" type="button" data-act="yes" aria-label="Curtir este filme">♥</button>
+            </div>
+          </div>
+          <div class="demo-out" data-out aria-live="polite"><span class="dim">4 filmes na fila de hoje. Bora?</span></div>
+        </div>
         <a class="proj-link" href="https://matchplaybr.lovable.app" target="_blank" rel="noopener">Abrir o MatchPlay <span class="arr">↗</span></a>
       </div>
     </div>
@@ -622,6 +800,14 @@
         <ul class="tags">
           <li>Lumi</li><li>Conversação</li><li>Pronúncia</li><li>Gamificação</li><li>IA</li>
         </ul>
+        <div class="demo" data-demo="lumi">
+          <div class="demo-head"><span class="demo-tag">Demonstração interativa · simulação</span><button class="demo-reset" type="button" data-reset>Reiniciar</button></div>
+          <p class="demo-title">Experimente: converse com a Lumi</p>
+          <p class="demo-sub">Três frases, correção na hora e sem vergonha de errar — do jeito que a prática diária funciona.</p>
+          <div data-chat></div>
+          <div class="opts" data-opts></div>
+          <div class="demo-out" data-out aria-live="polite"><span class="dim">Escolha a resposta mais natural.</span></div>
+        </div>
         <a class="proj-link" href="https://inglespratico.lovable.app" target="_blank" rel="noopener">Abrir o English Practice <span class="arr">↗</span></a>
       </div>
     </div>
@@ -818,12 +1004,69 @@
     }, { passive: true });
   }
 
-  /* ---------- planetas do hero levam à seção ---------- */
+  /* ---------- viagem cinematográfica até o planeta ---------- */
+  var PLANETS = {
+    inicio:{n:"Sistema Samuel",c:"#3fe3ff"}, sobre:{n:"A estrela",c:"#ffb454"},
+    jarvis:{n:"Jarvis",c:"#3fe3ff"}, uaigiro:{n:"UaiGiro",c:"#ffc44d"},
+    lavaflow:{n:"LavaFlow",c:"#4da3ff"}, entrelinhas:{n:"Entrelinhas",c:"#b98cff"},
+    rastrobin:{n:"RastroBin",c:"#3fe8a8"}, matchplay:{n:"MatchPlay",c:"#ff6b8a"},
+    elo:{n:"Elo",c:"#ff8a5c"}, "flow-on-duty":{n:"Flow On Duty",c:"#ff5c5c"},
+    lumi:{n:"English Practice",c:"#ffd93d"}, glowsync:{n:"GlowSync",c:"#f04fd8"},
+    numeros:{n:"Telemetria",c:"#7aa8ff"}, contato:{n:"Contato",c:"#3fe3ff"}
+  };
+  var warp = document.getElementById("warp");
+  var warpName = document.getElementById("warp-name");
+  var warpBusy = false, warpTarget = null, warpTimers = [];
+  function warpClearTimers(){ warpTimers.forEach(clearTimeout); warpTimers = []; }
+  function warpFinish(){
+    warpClearTimers();
+    var el = warpTarget && document.getElementById(warpTarget);
+    if (el) el.scrollIntoView({ behavior:"auto", block:"start" });
+    if (warp) warp.className = "";
+    warpBusy = false; warpTarget = null;
+  }
+  function travelTo(id, source){
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { history.replaceState(null, "", "#" + id); } catch(e){}
+    if (reduced || !warp){ el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" }); return; }
+    if (warpBusy){ warpFinish(); return; }
+    warpBusy = true; warpTarget = id;
+    var info = PLANETS[id] || {n:id, c:"#3fe3ff"};
+    var x = window.innerWidth/2, y = window.innerHeight/2;
+    if (source && source.getBoundingClientRect){
+      var r = source.getBoundingClientRect();
+      if (r.width || r.height){ x = r.left + r.width/2; y = r.top + r.height/2; }
+    }
+    warp.style.setProperty("--wx", x + "px");
+    warp.style.setProperty("--wy", y + "px");
+    warp.style.setProperty("--wc", info.c);
+    if (warpName) warpName.textContent = "Viajando para " + info.n + "…";
+    warp.className = "active";
+    /* força reflow para a transição partir da posição do planeta */
+    void warp.offsetWidth;
+    requestAnimationFrame(function(){ warp.classList.add("zoom"); });
+    warpTimers.push(setTimeout(function(){
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({ behavior:"auto", block:"start" });
+      warp.classList.add("landing");
+    }, 680));
+    warpTimers.push(setTimeout(function(){
+      warp.className = ""; warpBusy = false; warpTarget = null;
+    }, 1060));
+  }
+  if (warp) warp.addEventListener("click", function(){ if (warpBusy) warpFinish(); });
+  document.addEventListener("keydown", function(e){
+    if (warpBusy && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) warpFinish();
+  });
   document.querySelectorAll("[data-goto]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var el = document.getElementById(btn.getAttribute("data-goto"));
-      if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    });
+    btn.addEventListener("click", function(){ travelTo(btn.getAttribute("data-goto"), btn); });
+  });
+  document.querySelectorAll("[data-travel]").forEach(function(a){
+    a.addEventListener("click", function(e){ e.preventDefault(); travelTo(a.getAttribute("data-travel"), a); });
+  });
+  document.querySelectorAll("[data-dot]").forEach(function(a){
+    a.addEventListener("click", function(e){ e.preventDefault(); travelTo(a.getAttribute("data-dot"), a); });
   });
 
   /* pausa as órbitas quando o hero sai da tela */
@@ -902,11 +1145,251 @@
         }
       });
     }, { rootMargin: "-42% 0px -52% 0px" });
-    ["inicio","sobre","jarvis","uaigiro","lavaflow","entrelinhas","rastrobin","matchplay","elo","numeros","contato"].forEach(function(id){
+    ["inicio","sobre","jarvis","uaigiro","lavaflow","entrelinhas","rastrobin","matchplay","elo","flow-on-duty","lumi","glowsync","numeros","contato"].forEach(function(id){
       var el = document.getElementById(id);
       if (el) ioSec.observe(el);
     });
   }
+
+  /* ---------- mini demonstrações (simulações locais, sem rede) ---------- */
+  function q(root, sel){ return root.querySelector(sel); }
+  function qa(root, sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+  /* Jarvis */
+  (function(){
+    var root = document.querySelector('[data-demo="jarvis"]'); if (!root) return;
+    var out = q(root,"[data-out]"), guardian = q(root,"[data-guardian]");
+    var timer = null, busy = false;
+    function type(text, done){
+      clearInterval(timer); out.innerHTML = ""; out.classList.add("caret");
+      if (reduced){ out.textContent = text; out.classList.remove("caret"); if (done) done(); return; }
+      var i = 0;
+      timer = setInterval(function(){
+        i++; out.textContent = text.slice(0,i);
+        if (i >= text.length){ clearInterval(timer); out.classList.remove("caret"); if (done) done(); }
+      }, 24);
+    }
+    function reset(){
+      clearInterval(timer); busy = false; guardian.hidden = true;
+      out.innerHTML = '<span class="dim">Toque para acordar o Jarvis…</span>';
+    }
+    q(root,'[data-act="wake"]').addEventListener("click", function(){
+      if (busy) return; busy = true; guardian.hidden = true;
+      type("Estou aqui, Samuel. Você tem turno às 22h e 3 lembretes pendentes. Quer que eu crie um lembrete para revisar o UaiGiro amanhã às 9h?", function(){
+        guardian.hidden = false; busy = false;
+      });
+    });
+    q(root,'[data-act="confirm"]').addEventListener("click", function(){
+      guardian.hidden = true;
+      type("Confirmado pelo Guardian. Lembrete criado para amanhã às 9h. Mais alguma coisa?");
+    });
+    q(root,'[data-act="cancel"]').addEventListener("click", function(){
+      guardian.hidden = true;
+      type("Sem problema — nada foi criado. O Guardian só age com a sua confirmação.");
+    });
+    q(root,"[data-reset]").addEventListener("click", reset);
+  })();
+
+  /* UaiGiro: fila viva */
+  (function(){
+    var root = document.querySelector('[data-demo="uaigiro"]'); if (!root) return;
+    var cars = qa(root,"[data-car]"), bar = q(root,"[data-bar]"), out = q(root,"[data-out]");
+    var stages = ["Na fila","Lavando","Aspirando e acabamento","Pronto para entrega"];
+    var eta = [18,12,6,0], step = 0;
+    function render(){
+      cars.forEach(function(car,i){
+        var stage = q(car,".stage");
+        car.classList.toggle("active", i === 0 && step < 3);
+        car.classList.toggle("done", i === 0 && step === 3);
+        if (i === 0) stage.textContent = stages[step];
+        else stage.textContent = step === 3 && i === 1 ? "Na fila — é o próximo" : "Aguardando";
+      });
+      bar.style.width = (step/3*100) + "%";
+      out.innerHTML = step === 3
+        ? '<span class="ok">ABC1D23 pronto!</span> O cliente já recebeu o aviso pelo link de acompanhamento.'
+        : "ABC1D23 · <strong>" + stages[step] + "</strong> · previsão de entrega em <strong>" + eta[step] + " min</strong>.";
+    }
+    q(root,'[data-act="advance"]').addEventListener("click", function(){
+      if (step < 3){ step++; render(); }
+    });
+    q(root,"[data-reset]").addEventListener("click", function(){ step = 0; render(); });
+    render();
+  })();
+
+  /* RastroBin: leitura simulada */
+  (function(){
+    var root = document.querySelector('[data-demo="rastrobin"]'); if (!root) return;
+    var box = q(root,"[data-scanbox]"), code = q(root,"[data-code]"), out = q(root,"[data-out]");
+    var bins = [
+      {code:"BIN-4821", html:'<span class="ok">Localizado:</span> corredor 12, posição B4 · faturamento <strong>liberado</strong>.'},
+      {code:"BIN-1097", html:'<span class="warn">Tratativa aberta:</span> item divergente aguardando conferência da equipe.'},
+      {code:"BIN-7730", html:'<span class="ok">Localizado:</span> área de expedição · aguardando coleta do próximo lote.'}
+    ];
+    var idx = -1, scanning = false;
+    q(root,'[data-act="scan"]').addEventListener("click", function(){
+      if (scanning) return; scanning = true;
+      idx = (idx + 1) % bins.length;
+      box.classList.remove("scanning"); void box.offsetWidth;
+      if (!reduced) box.classList.add("scanning");
+      out.innerHTML = '<span class="dim">Lendo código…</span>';
+      setTimeout(function(){
+        code.textContent = bins[idx].code;
+        out.innerHTML = bins[idx].html;
+        box.classList.remove("scanning"); scanning = false;
+      }, reduced ? 60 : 950);
+    });
+    q(root,"[data-reset]").addEventListener("click", function(){
+      idx = -1; scanning = false; box.classList.remove("scanning");
+      code.textContent = "BIN-0000";
+      out.innerHTML = '<span class="dim">Nenhum bin lido ainda.</span>';
+    });
+  })();
+
+  /* MatchPlay: swipe até o match */
+  (function(){
+    var root = document.querySelector('[data-demo="matchplay"]'); if (!root) return;
+    var deck = q(root,"[data-deck]"), out = q(root,"[data-out]"), wrap = q(root,"[data-deck-wrap]");
+    var films = [
+      {t:"Noite em Lisboa", g:"Romance · 1h48", d:"Dois estranhos, uma cidade e um trem que não pode atrasar.", bg:"linear-gradient(155deg,#7a1030,#c23a5e 55%,#ff8a5c)", partner:false},
+      {t:"Órbita Perdida", g:"Ficção · 2h05", d:"Uma tripulação, um sinal misterioso e nenhuma volta fácil.", bg:"linear-gradient(155deg,#0a2a5e,#1450a8 55%,#3fe3ff)", partner:true},
+      {t:"Risada em Família", g:"Comédia · 1h36", d:"O almoço de domingo que sai completamente do controle.", bg:"linear-gradient(155deg,#8a4d06,#d98a1f 55%,#ffd93d)", partner:false},
+      {t:"O Último Trem", g:"Suspense · 1h57", d:"Todo mundo no vagão esconde alguma coisa. Inclusive você.", bg:"linear-gradient(155deg,#1c1033,#4a2a8a 55%,#b98cff)", partner:true}
+    ];
+    var pos = 0, animating = false;
+    function render(){
+      deck.innerHTML = ""; wrap.hidden = false;
+      if (pos >= films.length){
+        wrap.hidden = true;
+        out.innerHTML = 'Sem match desta vez — acontece. <strong>Reinicie</strong> e tente de novo, a noite ainda é jovem.';
+        return;
+      }
+      /* próxima carta atrás, carta atual na frente */
+      for (var i = Math.min(pos+1, films.length-1); i >= pos; i--){
+        var f = films[i], card = document.createElement("div");
+        card.className = "film-card";
+        card.style.background = f.bg;
+        if (i > pos){ card.style.transform = "scale(.94) translateY(12px)"; card.style.opacity = ".65"; }
+        card.innerHTML = '<span class="verdict yes">Match?</span><span class="verdict no">Passo</span>' +
+          '<span class="genre">' + f.g + '</span><h4>' + f.t + '</h4><p>' + f.d + '</p>';
+        deck.appendChild(card);
+        if (i === pos) bindDrag(card);
+      }
+    }
+    function decide(liked){
+      if (animating || pos >= films.length) return;
+      var f = films[pos], card = deck.lastChild;
+      animating = true;
+      if (card && !reduced){
+        card.style.transition = "transform .38s ease,opacity .38s ease";
+        card.style.transform = "translateX(" + (liked ? 130 : -130) + "%) rotate(" + (liked ? 14 : -14) + "deg)";
+        card.style.opacity = "0";
+      }
+      setTimeout(function(){
+        animating = false;
+        if (liked && f.partner){
+          wrap.hidden = true;
+          out.innerHTML = '<div class="match-banner"><div class="big">É MATCH!</div>' +
+            '<p style="margin:10px 0 0">Vocês dois curtiram <strong>' + f.t + '</strong> (' + f.g + ').<br />Filme da noite decidido — pipoca liberada.</p></div>';
+          pos = films.length; return;
+        }
+        pos++;
+        out.innerHTML = liked
+          ? '<span class="dim">Você curtiu “' + f.t + '”, mas seu par passou. Segue o jogo…</span>'
+          : '<span class="dim">“' + f.t + '” ficou para outra noite.</span>';
+        render();
+        if (pos >= films.length) out.innerHTML = 'Sem match desta vez — acontece. <strong>Reinicie</strong> e tente de novo, a noite ainda é jovem.';
+      }, reduced ? 30 : 390);
+    }
+    function bindDrag(card){
+      var startX = 0, dx = 0, dragging = false;
+      card.addEventListener("pointerdown", function(e){
+        dragging = true; dx = 0; startX = e.clientX;
+        card.style.transition = "none";
+        try { card.setPointerCapture(e.pointerId); } catch(err){}
+      });
+      card.addEventListener("pointermove", function(e){
+        if (!dragging) return;
+        dx = e.clientX - startX;
+        card.style.transform = "translateX(" + dx + "px) rotate(" + (dx/14) + "deg)";
+        var yes = q(card,".verdict.yes"), no = q(card,".verdict.no");
+        if (yes) yes.style.opacity = dx > 24 ? Math.min(1, dx/80) : 0;
+        if (no) no.style.opacity = dx < -24 ? Math.min(1, -dx/80) : 0;
+      });
+      function end(){
+        if (!dragging) return; dragging = false;
+        if (dx > 72) decide(true);
+        else if (dx < -72) decide(false);
+        else {
+          card.style.transition = "transform .3s ease";
+          card.style.transform = "";
+          qa(card,".verdict").forEach(function(v){ v.style.opacity = 0; });
+        }
+        dx = 0;
+      }
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", end);
+    }
+    q(root,'[data-act="yes"]').addEventListener("click", function(){ decide(true); });
+    q(root,'[data-act="no"]').addEventListener("click", function(){ decide(false); });
+    q(root,"[data-reset]").addEventListener("click", function(){
+      pos = 0; animating = false;
+      out.innerHTML = '<span class="dim">4 filmes na fila de hoje. Bora?</span>';
+      render();
+    });
+    render();
+  })();
+
+  /* Lumi: mini conversa */
+  (function(){
+    var root = document.querySelector('[data-demo="lumi"]'); if (!root) return;
+    var chat = q(root,"[data-chat]"), opts = q(root,"[data-opts]"), out = q(root,"[data-out]");
+    var rounds = [
+      {q:"Hi! How was your night shift?", opts:["It was busy, but good.","I am busy yesterday night.","Busy was it good."], right:0,
+       why:"“It was busy, but good” — passado simples, direto e natural."},
+      {q:"What do you do during the day?", opts:["I code and study logistics.","I codes and study logistics.","Me code logistics study."], right:0,
+       why:"Com “I”, o verbo fica sem “s”: “I code and study…”."},
+      {q:"See you tomorrow morning?", opts:["Yes! See you at nine.","Yes, I see you yesterday.","Tomorrow I see you is."], right:0,
+       why:"“See you at nine” — despedida curta, do jeito que se fala."}
+    ];
+    var pos = 0, score = 0, locked = false;
+    function bubble(cls, text){
+      var b = document.createElement("div");
+      b.className = "bubble " + cls; b.textContent = text;
+      chat.appendChild(b); return b;
+    }
+    function render(){
+      locked = false; opts.innerHTML = "";
+      if (pos >= rounds.length){
+        out.innerHTML = '<span class="ok">Sessão completa: ' + score + ' de ' + rounds.length + '.</span> Quinze minutinhos assim, todo dia, destravam o inglês.';
+        return;
+      }
+      bubble("lumi", rounds[pos].q);
+      rounds[pos].opts.forEach(function(text,i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = text;
+        b.addEventListener("click", function(){ answer(i, b); });
+        opts.appendChild(b);
+      });
+    }
+    function answer(i, btn){
+      if (locked) return; locked = true;
+      var r = rounds[pos], buttons = qa(opts,".opt");
+      buttons.forEach(function(b){ b.disabled = true; });
+      buttons[r.right].classList.add("right");
+      if (i === r.right){ score++; out.innerHTML = '<span class="ok">Isso!</span> ' + r.why; }
+      else { btn.classList.add("wrong"); out.innerHTML = '<span class="warn">Quase!</span> ' + r.why; }
+      bubble("me", r.opts[i]);
+      pos++;
+      setTimeout(render, reduced ? 200 : 1400);
+    }
+    q(root,"[data-reset]").addEventListener("click", function(){
+      pos = 0; score = 0; chat.innerHTML = "";
+      out.innerHTML = '<span class="dim">Escolha a resposta mais natural.</span>';
+      render();
+    });
+    render();
+  })();
+
 })();
 </script>
 </body>
