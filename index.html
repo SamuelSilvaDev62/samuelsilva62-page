@@ -265,35 +265,28 @@
     font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
 
 
-  /* ---------- viagem cinematográfica (warp) ---------- */
-  #warp{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;touch-action:none}
-  #warp.active{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer}
-  #warp.landing{opacity:0;transition:opacity .55s ease,visibility .55s}
-  /* fundo sólido: com a tela coberta, o reposicionamento acontece escondido */
-  .warp-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--wc,#3fe3ff) 30%,#02040c),#02040c 68%)}
-  .warp-streaks{position:absolute;inset:-40%;opacity:0;transform:scale(.55) rotate(0deg);
-    background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 5deg,rgba(235,248,255,.75) 5deg 5.7deg,transparent 5.7deg 13deg);
-    -webkit-mask-image:radial-gradient(circle,transparent 12%,#000 46%,transparent 78%);mask-image:radial-gradient(circle,transparent 12%,#000 46%,transparent 78%);
-    transition:opacity .3s ease,transform .3s ease}
-  /* fase 1 — impulso: estrelas esticam rápido */
-  #warp.zoom .warp-streaks{opacity:.9;transform:scale(1.15) rotate(7deg);
-    transition:opacity .45s ease-in,transform .68s cubic-bezier(.7,0,.9,.45)}
-  /* fase 2 — freio de pouso: o rastro desacelera e apaga */
-  #warp.braking .warp-streaks{opacity:.18;transform:scale(1.32) rotate(9.5deg);
-    transition:opacity .95s ease-out,transform .95s cubic-bezier(.15,.6,.25,1)}
-  .warp-planet{position:absolute;width:34px;height:34px;border-radius:50%;left:var(--wx,50%);top:var(--wy,50%);
-    transform:translate(-50%,-50%) scale(1);will-change:transform;
-    background:radial-gradient(circle at 32% 28%,#fff 0%,transparent 38%),radial-gradient(circle at 40% 38%,var(--wc,#3fe3ff),#050a1c 88%);
-    box-shadow:0 0 34px var(--wc,#3fe3ff),0 0 110px color-mix(in srgb,var(--wc,#3fe3ff) 65%,transparent)}
-  /* fase 1 — impulso: aceleração forte em direção ao planeta */
-  #warp.zoom .warp-planet{left:50%;top:50%;transform:translate(-50%,-50%) scale(20);
-    transition:left .68s cubic-bezier(.7,0,.9,.45),top .68s cubic-bezier(.7,0,.9,.45),transform .68s cubic-bezier(.7,0,.9,.45)}
-  /* fase 2 — pouso: a nave freia, o planeta toma a tela com calma */
-  #warp.braking .warp-planet{transform:translate(-50%,-50%) scale(72);
-    transition:transform .95s cubic-bezier(.15,.6,.25,1)}
-  .warp-label{position:absolute;left:0;right:0;bottom:max(38px,env(safe-area-inset-bottom,0px));text-align:center;padding:0 20px;
-    font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#eaf3ff;text-shadow:0 2px 14px #000}
-  .warp-label .skip{display:block;margin-top:7px;color:var(--muted);font-size:.62rem}
+  /* ---------- travessia orbital: transição breve entre as páginas reais ---------- */
+  /* Sem túnel, esfera artificial ou tela de espera. O navegador captura
+     origem e destino; a mudança de enquadramento é curta e discreta. */
+  ::view-transition-group(root){animation-duration:420ms;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+  ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-fill-mode:both}
+  ::view-transition-old(root){animation:orbit-out 420ms cubic-bezier(.22,.8,.24,1) both;z-index:1}
+  ::view-transition-new(root){animation:orbit-in 420ms cubic-bezier(.22,.8,.24,1) both;z-index:2}
+  @keyframes orbit-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.025)}}
+  @keyframes orbit-in{from{opacity:0;transform:scale(.988)}to{opacity:1;transform:scale(1)}}
+  .project.arrival::before{animation:arrival-glow 750ms ease-out both}
+  @keyframes arrival-glow{from{opacity:.8}to{opacity:.55}}
+  .system.paused .counter,.system:focus-within .orbit,.system:focus-within .counter{animation-play-state:paused}
+  @media (hover:hover){.system:hover .counter{animation-play-state:paused}}
+  .project h2:focus,.chapter h2:focus,.hero h1:focus,.telemetry h2:focus,.contact h2:focus{outline:none}
+  @media (max-width:640px){.planet-btn{min-width:44px;min-height:44px}.planet-btn .pname{font-size:.58rem}}
+  @media (prefers-reduced-motion:reduce){
+    ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
+    .orbit.o1{transform:rotate(18deg)}.orbit.o1 .counter{transform:rotate(-18deg)}
+    .orbit.o2{transform:rotate(63deg)}.orbit.o2 .counter{transform:rotate(-63deg)}
+    .orbit.o3{transform:rotate(102deg)}.orbit.o3 .counter{transform:rotate(-102deg)}
+    .orbit.o4{transform:rotate(145deg)}.orbit.o4 .counter{transform:rotate(-145deg)}
+  }
 
   /* ---------- atmosfera própria por planeta ---------- */
   .project::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
@@ -433,7 +426,6 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
 <div class="vignette" aria-hidden="true"></div>
-<div id="warp" role="presentation" aria-hidden="true"><div class="warp-bg"></div><div class="warp-streaks"></div><div class="warp-planet"></div><p class="warp-label"><span id="warp-name">Viajando…</span><span class="skip">toque para pular a viagem</span></p></div>
 
 <nav class="dots" aria-label="Navegação da página">
   <a href="#inicio" data-dot="inicio"><span class="lbl">Início</span><span class="pt"></span></a>
@@ -1015,100 +1007,83 @@
     }, { passive: true });
   }
 
-  /* ---------- viagem cinematográfica até o planeta ---------- */
-  var PLANETS = {
-    inicio:{n:"Sistema Samuel",c:"#3fe3ff"}, sobre:{n:"A estrela",c:"#ffb454"},
-    jarvis:{n:"Jarvis",c:"#3fe3ff"}, uaigiro:{n:"UaiGiro",c:"#ffc44d"},
-    lavaflow:{n:"LavaFlow",c:"#4da3ff"}, entrelinhas:{n:"Entrelinhas",c:"#b98cff"},
-    rastrobin:{n:"RastroBin",c:"#3fe8a8"}, matchplay:{n:"MatchPlay",c:"#ff6b8a"},
-    elo:{n:"Elo",c:"#ff8a5c"}, "flow-on-duty":{n:"Flow On Duty",c:"#ff5c5c"},
-    lumi:{n:"English Practice",c:"#ffd93d"}, glowsync:{n:"GlowSync",c:"#f04fd8"},
-    numeros:{n:"Telemetria",c:"#7aa8ff"}, contato:{n:"Contato",c:"#3fe3ff"}
-  };
-  var warp = document.getElementById("warp");
-  var warpName = document.getElementById("warp-name");
-  var warpBusy = false, warpTarget = null, warpTimers = [];
-  function warpClearTimers(){ warpTimers.forEach(clearTimeout); warpTimers = []; }
-  /* Pouso instantâneo de verdade: behavior:"auto" herdaria o
-     scroll-behavior:smooth da página e rolaria visível depois do efeito.
-     "instant" + desligar o smooth durante o salto elimina qualquer busca. */
-  function jumpTo(el){
-    if (!el) return;
+  /* ---------- navegação orbital, sem interromper a exploração ---------- */
+  var navTransition = null, navSequence = 0;
+  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function jumpTo(el, focus){
     el.querySelectorAll(".reveal").forEach(function(r){ r.classList.add("landed","in"); });
     var root = document.documentElement;
     var prev = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
-    try { el.scrollIntoView({ behavior:"instant", block:"start" }); }
-    catch(e){ el.scrollIntoView({ block:"start" }); }
+    try { el.scrollIntoView({behavior:"instant",block:"start"}); }
+    catch(e){ el.scrollIntoView({block:"start"}); }
     root.style.scrollBehavior = prev;
+    if (focus){
+      var heading = el.querySelector("h1,h2");
+      if (heading){
+        heading.setAttribute("tabindex","-1");
+        heading.focus({preventScroll:true});
+      }
+    }
   }
-  function warpFinish(){ /* pular: cobre, pousa na hora, abre já no destino */
-    warpClearTimers();
-    var el = warpTarget && document.getElementById(warpTarget);
-    if (!warp){ jumpTo(el); warpBusy = false; warpTarget = null; return; }
-    warp.style.transition = "none";
-    warp.classList.remove("landing");
-    warp.classList.add("active");
-    void warp.offsetWidth; /* tela coberta antes do salto */
-    jumpTo(el);
-    warp.style.transition = "";
-    requestAnimationFrame(function(){ warp.classList.add("landing"); });
-    warpTimers.push(setTimeout(function(){
-      warp.className = ""; warpBusy = false; warpTarget = null;
-    }, 580));
+  function clearFlight(){
+    if (navTransition && typeof navTransition.skipTransition === "function") navTransition.skipTransition();
+    navTransition = null;
   }
-  function travelTo(id, source){
+  function travelTo(id, cinematic, focus){
     var el = document.getElementById(id);
     if (!el) return;
-    try { history.replaceState(null, "", "#" + id); } catch(e){}
-    if (reduced || !warp){ jumpTo(el); return; }
-    if (warpBusy){ warpFinish(); return; }
-    warpBusy = true; warpTarget = id;
-    var info = PLANETS[id] || {n:id, c:"#3fe3ff"};
-    var x = window.innerWidth/2, y = window.innerHeight/2;
-    if (source && source.getBoundingClientRect){
-      var r = source.getBoundingClientRect();
-      if (r.width || r.height){ x = r.left + r.width/2; y = r.top + r.height/2; }
+    var token = ++navSequence;
+    clearFlight();
+    var landed = false;
+    function land(){
+      if (token !== navSequence || landed) return;
+      landed = true;
+      if (location.hash !== "#" + id){
+        try { history.pushState(null,"","#" + id); } catch(e){}
+      }
+      jumpTo(el,focus);
     }
-    warp.style.setProperty("--wx", x + "px");
-    warp.style.setProperty("--wy", y + "px");
-    warp.style.setProperty("--wc", info.c);
-    if (warpName) warpName.textContent = "Viajando para " + info.n + "…";
-    warp.className = "active";
-    /* força reflow para a transição partir da posição do planeta */
-    void warp.offsetWidth;
-    /* fase 1 — impulso (~0,7s): aceleração forte, estrelas esticando */
-    requestAnimationFrame(function(){ warp.classList.add("zoom"); });
-    /* fase 2 — pouso (~0,95s): freio visível, planeta tomando a tela;
-       com a tela coberta, a página se reposiciona escondida */
-    warpTimers.push(setTimeout(function(){
-      warp.classList.add("braking");
-      if (warpName) warpName.textContent = "Pousando em " + info.n + "…";
-    }, 680));
-    warpTimers.push(setTimeout(function(){
-      jumpTo(document.getElementById(id));
-    }, 800));
-    /* revelação calma a partir da cor do planeta, já no capítulo */
-    warpTimers.push(setTimeout(function(){
-      warp.classList.add("landing");
-    }, 1580));
-    warpTimers.push(setTimeout(function(){
-      warp.className = ""; warpBusy = false; warpTarget = null;
-    }, 2160));
+    if (!cinematic || reduced || motionPreference.matches || typeof document.startViewTransition !== "function" || document.visibilityState !== "visible"){
+      land();
+      return;
+    }
+    try {
+      var flight = document.startViewTransition(land);
+      navTransition = flight;
+      flight.ready.catch(function(){ /* o destino continua navegável se o efeito for cancelado */ });
+      flight.updateCallbackDone.catch(function(){ land(); });
+      flight.finished.then(function(){
+        if (navTransition === flight) navTransition = null;
+        if (token === navSequence && el.classList.contains("project")){
+          el.classList.add("arrival");
+          window.setTimeout(function(){ el.classList.remove("arrival"); },800);
+        }
+      },function(){ land(); if (navTransition === flight) navTransition = null; });
+    } catch(e){ land(); }
   }
-  if (warp) warp.addEventListener("click", function(){ if (warpBusy) warpFinish(); });
-  document.addEventListener("keydown", function(e){
-    if (warpBusy && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) warpFinish();
-  });
+  function plainClick(e){ return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
   document.querySelectorAll("[data-goto]").forEach(function(btn){
-    btn.addEventListener("click", function(){ travelTo(btn.getAttribute("data-goto"), btn); });
+    btn.addEventListener("click",function(e){ travelTo(btn.getAttribute("data-goto"),true,e.detail === 0); });
   });
   document.querySelectorAll("[data-travel]").forEach(function(a){
-    a.addEventListener("click", function(e){ e.preventDefault(); travelTo(a.getAttribute("data-travel"), a); });
+    a.addEventListener("click",function(e){
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      travelTo(a.getAttribute("data-travel"),true,e.detail === 0);
+    });
   });
+  /* Os pontos laterais são atalhos: sem animação extra. */
   document.querySelectorAll("[data-dot]").forEach(function(a){
-    a.addEventListener("click", function(e){ e.preventDefault(); travelTo(a.getAttribute("data-dot"), a); });
+    a.addEventListener("click",function(e){
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      travelTo(a.getAttribute("data-dot"),false,e.detail === 0);
+    });
   });
+  window.addEventListener("popstate",function(){ ++navSequence; clearFlight(); });
+  document.addEventListener("keydown",function(e){ if (e.key === "Escape") clearFlight(); });
+  if (motionPreference.addEventListener) motionPreference.addEventListener("change",function(e){ if(e.matches) clearFlight(); });
 
   /* pausa as órbitas quando o hero sai da tela */
   var system = document.getElementById("system");
@@ -1182,7 +1157,7 @@
     var ioSec = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         if (en.isIntersecting){
-          Object.keys(dotLinks).forEach(function(k){ dotLinks[k].classList.toggle("on", k === en.target.id); });
+          Object.keys(dotLinks).forEach(function(k){ var active = k === en.target.id; dotLinks[k].classList.toggle("on",active); if (active) dotLinks[k].setAttribute("aria-current","location"); else dotLinks[k].removeAttribute("aria-current"); });
         }
       });
     }, { rootMargin: "-42% 0px -52% 0px" });
