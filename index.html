@@ -265,23 +265,30 @@
     font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
 
 
-  /* ---------- travessia orbital: transição breve entre as páginas reais ---------- */
-  /* Sem túnel, esfera artificial ou tela de espera. O navegador captura
-     origem e destino; a mudança de enquadramento é curta e discreta. */
-  ::view-transition-group(root){animation-duration:420ms;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
-  ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-fill-mode:both}
-  ::view-transition-old(root){animation:orbit-out 420ms cubic-bezier(.22,.8,.24,1) both;z-index:1}
-  ::view-transition-new(root){animation:orbit-in 420ms cubic-bezier(.22,.8,.24,1) both;z-index:2}
-  @keyframes orbit-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.025)}}
-  @keyframes orbit-in{from{opacity:0;transform:scale(.988)}to{opacity:1;transform:scale(1)}}
-  .project.arrival::before{animation:arrival-glow 750ms ease-out both}
-  @keyframes arrival-glow{from{opacity:.8}to{opacity:.55}}
+  /* ---------- viagem orbital: impulso, órbita de aproximação e pouso ---------- */
+  #flight{position:fixed;inset:0;z-index:60;visibility:hidden;opacity:0;pointer-events:none;
+    overflow:hidden;isolation:isolate;touch-action:none;cursor:pointer}
+  #flight.active{visibility:visible;pointer-events:auto}
+  #flight .flight-bg{position:absolute;inset:0;background:
+    radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--flight-color,#3fe3ff) 11%,#02040c) 0%,#02040c 72%)}
+  #flight-stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .flight-hud{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+    text-align:center;color:#c6d7ed;white-space:nowrap;pointer-events:none}
+  .flight-hud .phase{display:block;font:500 .62rem "JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--flight-color,#3fe3ff);margin-bottom:6px}
+  .flight-hud .destination{font:600 clamp(.8rem,3vw,1.05rem) "Sora",sans-serif;letter-spacing:.02em}
+  .flight-hud .hint{display:block;font:.56rem "JetBrains Mono",monospace;letter-spacing:.12em;color:#7185a4;margin-top:10px;text-transform:uppercase}
+  .flight-meter{display:block;margin:11px auto 0;width:100px;height:2px;background:rgba(130,170,220,.18);border-radius:99px}
+  #flight-progress{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:var(--flight-color,#3fe3ff);border-radius:99px}
+  .project.arrival .planet-stage{animation:orbit-arrival 820ms cubic-bezier(.12,.68,.22,1) both;transform-origin:50% 48%}
+  .project.arrival::before{animation:arrival-glow 820ms ease-out both}
+  @keyframes orbit-arrival{from{transform:translateY(9px) scale(1.055);opacity:.62}to{transform:none;opacity:1}}
+  @keyframes arrival-glow{from{opacity:.82}to{opacity:.55}}
   .system.paused .counter,.system:focus-within .orbit,.system:focus-within .counter{animation-play-state:paused}
   @media (hover:hover){.system:hover .counter{animation-play-state:paused}}
   .project h2:focus,.chapter h2:focus,.hero h1:focus,.telemetry h2:focus,.contact h2:focus{outline:none}
   @media (max-width:640px){.planet-btn{min-width:44px;min-height:44px}.planet-btn .pname{font-size:.58rem}}
   @media (prefers-reduced-motion:reduce){
-    ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}
+    #flight{display:none!important}
     .orbit.o1{transform:rotate(18deg)}.orbit.o1 .counter{transform:rotate(-18deg)}
     .orbit.o2{transform:rotate(63deg)}.orbit.o2 .counter{transform:rotate(-63deg)}
     .orbit.o3{transform:rotate(102deg)}.orbit.o3 .counter{transform:rotate(-102deg)}
@@ -426,6 +433,7 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="nebula" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
 <div class="vignette" aria-hidden="true"></div>
+<div id="flight" aria-hidden="true"><div class="flight-bg"></div><canvas id="flight-stars"></canvas><div class="flight-hud"><span class="phase" id="flight-phase">Em aproximação</span><span class="destination" id="flight-destination"></span><span class="flight-meter"><i id="flight-progress"></i></span><span class="hint">Toque para pular</span></div></div>
 
 <nav class="dots" aria-label="Navegação da página">
   <a href="#inicio" data-dot="inicio"><span class="lbl">Início</span><span class="pt"></span></a>
@@ -1007,83 +1015,151 @@
     }, { passive: true });
   }
 
-  /* ---------- navegação orbital, sem interromper a exploração ---------- */
-  var navTransition = null, navSequence = 0;
+  /* ---------- navegação orbital: um campo de estrelas com profundidade ---------- */
+  var PLANETS = {
+    jarvis:{n:"Jarvis",c:"#3fe3ff"}, uaigiro:{n:"UaiGiro",c:"#ffc44d"},
+    lavaflow:{n:"LavaFlow",c:"#4da3ff"}, entrelinhas:{n:"Entrelinhas",c:"#b98cff"},
+    rastrobin:{n:"RastroBin",c:"#3fe8a8"}, matchplay:{n:"MatchPlay",c:"#ff6b8a"},
+    elo:{n:"Elo",c:"#ff8a5c"}, "flow-on-duty":{n:"Flow On Duty",c:"#ff5c5c"},
+    lumi:{n:"English Practice",c:"#ffd93d"}, glowsync:{n:"GlowSync",c:"#f04fd8"}
+  };
+  var flightOverlay = document.getElementById("flight");
+  var flightCanvas = document.getElementById("flight-stars");
+  var flightCtx = flightCanvas && flightCanvas.getContext("2d");
+  var flightPhase = document.getElementById("flight-phase");
+  var flightDestination = document.getElementById("flight-destination");
+  var flightProgress = document.getElementById("flight-progress");
   var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var BOOST = 620, BRAKE = 820, flight = null;
+  var arrivalTimer = null, arrivalElement = null;
+  function clamp01(x){ return Math.max(0,Math.min(1,x)); }
+  function smooth(x){ var p = clamp01(x); return p*p*(3-2*p); }
   function jumpTo(el, focus){
     el.querySelectorAll(".reveal").forEach(function(r){ r.classList.add("landed","in"); });
-    var root = document.documentElement;
-    var prev = root.style.scrollBehavior;
+    var root = document.documentElement, prev = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
     try { el.scrollIntoView({behavior:"instant",block:"start"}); }
     catch(e){ el.scrollIntoView({block:"start"}); }
     root.style.scrollBehavior = prev;
     if (focus){
       var heading = el.querySelector("h1,h2");
-      if (heading){
-        heading.setAttribute("tabindex","-1");
-        heading.focus({preventScroll:true});
-      }
+      if (heading){ heading.setAttribute("tabindex","-1"); heading.focus({preventScroll:true}); }
     }
   }
-  function clearFlight(){
-    if (navTransition && typeof navTransition.skipTransition === "function") navTransition.skipTransition();
-    navTransition = null;
+  function navigate(el, focus){
+    if (location.hash !== "#" + el.id){
+      try { history.pushState(null,"","#" + el.id); } catch(e){}
+    }
+    jumpTo(el,focus);
+  }
+  function clearArrival(){
+    if (arrivalTimer) clearTimeout(arrivalTimer);
+    if (arrivalElement) arrivalElement.classList.remove("arrival");
+    arrivalTimer = null; arrivalElement = null;
+  }
+  function animateArrival(el){
+    if (!el.classList.contains("project")) return;
+    clearArrival(); arrivalElement=el; el.classList.add("arrival");
+    arrivalTimer=setTimeout(clearArrival,850);
+  }
+  function endFlight(land){
+    if (!flight) return;
+    var f=flight; flight=null; cancelAnimationFrame(f.raf);
+    if (land && !f.landed) navigate(f.el,f.focus);
+    flightOverlay.classList.remove("active");
+    flightOverlay.style.opacity="0";
+    flightProgress.style.transform="scaleX(0)";
+    if(flightCtx) flightCtx.clearRect(0,0,f.w,f.h);
+  }
+  function star(f, initial){
+    return {x:(Math.random()-.5)*f.w*1.8,y:(Math.random()-.5)*f.h*1.8,
+      z:initial ? .22+Math.random()*1.58 : 1.8,
+      size:.42+Math.random()*1.2,tint:Math.random(),brightness:.45+Math.random()*.55};
+  }
+  function resetStar(s,f){ Object.assign(s,star(f,false)); }
+  function drawFlight(f, speed, dt){
+    var ctx=flightCtx, cx=f.w*.5, cy=f.h*.48, focal=.65;
+    ctx.setTransform(f.dpr,0,0,f.dpr,0,0);ctx.clearRect(0,0,f.w,f.h);
+    for(var i=0;i<f.stars.length;i++){
+      var s=f.stars[i]; s.z-=speed*dt;
+      if(s.z<.12){ resetStar(s,f); }
+      var scale=focal/s.z, x=cx+s.x*scale, y=cy+s.y*scale;
+      if(x < -120 || x > f.w+120 || y < -120 || y > f.h+120){ resetStar(s,f); continue; }
+      var oldScale=focal/(s.z+.008+speed*.046), x0=cx+s.x*oldScale, y0=cy+s.y*oldScale;
+      var len=Math.hypot(x-x0,y-y0), maxLen=Math.min(130,Math.min(f.w,f.h)*.19);
+      if(len>maxLen){ var limit=maxLen/len; x0=x+(x0-x)*limit;y0=y+(y0-y)*limit;len=maxLen; }
+      var alpha=Math.min(.88, (.14+.5*scale)*s.brightness);
+      var rgb=s.tint<.18?"163,217,255":s.tint<.25?"255,205,159":"230,240,255";
+      if(len>2.5){
+        ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x,y);
+        ctx.strokeStyle="rgba("+rgb+","+(alpha*.56).toFixed(3)+")";ctx.lineWidth=Math.min(1.65,s.size*(.52+.23*scale));ctx.lineCap="round";ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(x,y,Math.min(1.8,s.size*(.45+.32*scale)),0,Math.PI*2);
+      ctx.fillStyle="rgba("+rgb+","+alpha.toFixed(3)+")";ctx.fill();
+    }
+  }
+  function frame(now,f){
+    if(flight!==f) return;
+    if(f.start===null){f.start=now;f.last=now;}
+    var elapsed=now-f.start, dt=Math.min(.045,Math.max(0,(now-f.last)/1000));f.last=now;
+    if(elapsed>=BOOST+BRAKE){ endFlight(true);return; }
+    var progress=elapsed/(BOOST+BRAKE), speed, opacity;
+    if(elapsed<BOOST){
+      // Impulso: crescimento gradual da velocidade, estrelas viram rastros.
+      var p=elapsed/BOOST;speed=.20+2.2*smooth(p);
+      opacity=smooth(p/.67);
+      flightPhase.textContent="Impulso orbital";
+    }else{
+      // Pouso: o destino real entra por trás do campo estelar e aparece
+      // à medida que a velocidade e o comprimento dos rastros diminuem.
+      var q=(elapsed-BOOST)/BRAKE;
+      if(!f.landed){flightOverlay.style.opacity="1"; navigate(f.el,f.focus);f.landed=true;animateArrival(f.el);}
+      speed=.12+2.28*(1-smooth(q));
+      opacity=1-smooth((q-.08)/.92);
+      flightPhase.textContent="Pouso em curso";
+    }
+    flightOverlay.style.opacity=opacity.toFixed(3);
+    flightProgress.style.transform="scaleX("+progress.toFixed(3)+")";
+    drawFlight(f,speed,dt);
+    f.raf=requestAnimationFrame(function(t){frame(t,f);});
   }
   function travelTo(id, cinematic, focus){
-    var el = document.getElementById(id);
-    if (!el) return;
-    var token = ++navSequence;
-    clearFlight();
-    var landed = false;
-    function land(){
-      if (token !== navSequence || landed) return;
-      landed = true;
-      if (location.hash !== "#" + id){
-        try { history.pushState(null,"","#" + id); } catch(e){}
-      }
-      jumpTo(el,focus);
+    var el=document.getElementById(id);if(!el)return;
+    if(flight) endFlight(false);
+    clearArrival();
+    if(!cinematic||!PLANETS[id]||!flightCtx||motionPreference.matches||document.visibilityState!=="visible"){
+      navigate(el,focus);return;
     }
-    if (!cinematic || reduced || motionPreference.matches || typeof document.startViewTransition !== "function" || document.visibilityState !== "visible"){
-      land();
-      return;
-    }
-    try {
-      var flight = document.startViewTransition(land);
-      navTransition = flight;
-      flight.ready.catch(function(){ /* o destino continua navegável se o efeito for cancelado */ });
-      flight.updateCallbackDone.catch(function(){ land(); });
-      flight.finished.then(function(){
-        if (navTransition === flight) navTransition = null;
-        if (token === navSequence && el.classList.contains("project")){
-          el.classList.add("arrival");
-          window.setTimeout(function(){ el.classList.remove("arrival"); },800);
-        }
-      },function(){ land(); if (navTransition === flight) navTransition = null; });
-    } catch(e){ land(); }
+    var w=window.innerWidth,h=window.innerHeight,dpr=Math.min(window.devicePixelRatio||1,1.5);
+    if(w<1||h<1){navigate(el,focus);return;}
+    var f={el:el,focus:focus,w:w,h:h,dpr:dpr,stars:[],start:null,last:null,raf:0,landed:false};
+    flightCanvas.width=Math.round(w*dpr);flightCanvas.height=Math.round(h*dpr);
+    var count=Math.round(Math.min(145,Math.max(70,w*h/6800)));
+    for(var i=0;i<count;i++) f.stars.push(star(f,true));
+    flightOverlay.style.setProperty("--flight-color",PLANETS[id].c);
+    flightDestination.textContent=PLANETS[id].n;
+    flightPhase.textContent="Impulso orbital";
+    flightOverlay.style.opacity="0";
+    flightOverlay.classList.add("active");
+    flight=f;
+    f.raf=requestAnimationFrame(function(t){frame(t,f);});
   }
-  function plainClick(e){ return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
+  function plainClick(e){return e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;}
   document.querySelectorAll("[data-goto]").forEach(function(btn){
-    btn.addEventListener("click",function(e){ travelTo(btn.getAttribute("data-goto"),true,e.detail === 0); });
+    btn.addEventListener("click",function(e){travelTo(btn.getAttribute("data-goto"),true,e.detail===0);});
   });
   document.querySelectorAll("[data-travel]").forEach(function(a){
-    a.addEventListener("click",function(e){
-      if (!plainClick(e)) return;
-      e.preventDefault();
-      travelTo(a.getAttribute("data-travel"),true,e.detail === 0);
-    });
+    a.addEventListener("click",function(e){if(!plainClick(e))return;e.preventDefault();travelTo(a.getAttribute("data-travel"),true,e.detail===0);});
   });
-  /* Os pontos laterais são atalhos: sem animação extra. */
   document.querySelectorAll("[data-dot]").forEach(function(a){
-    a.addEventListener("click",function(e){
-      if (!plainClick(e)) return;
-      e.preventDefault();
-      travelTo(a.getAttribute("data-dot"),false,e.detail === 0);
-    });
+    a.addEventListener("click",function(e){if(!plainClick(e))return;e.preventDefault();travelTo(a.getAttribute("data-dot"),false,e.detail===0);});
   });
-  window.addEventListener("popstate",function(){ ++navSequence; clearFlight(); });
-  document.addEventListener("keydown",function(e){ if (e.key === "Escape") clearFlight(); });
-  if (motionPreference.addEventListener) motionPreference.addEventListener("change",function(e){ if(e.matches) clearFlight(); });
+  if(flightOverlay)flightOverlay.addEventListener("click",function(){endFlight(true);});
+  window.addEventListener("popstate",function(){endFlight(false);clearArrival();});
+  window.addEventListener("resize",function(){if(flight)endFlight(true);});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)endFlight(true);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")endFlight(true);});
+  if(motionPreference.addEventListener)motionPreference.addEventListener("change",function(e){if(e.matches){endFlight(true);clearArrival();}});
 
   /* pausa as órbitas quando o hero sai da tela */
   var system = document.getElementById("system");
